@@ -4,16 +4,24 @@
 	"defs": {
 		"main": {
 			"type": "query",
-			"description": "List the newest documents across all contexts, most recent first. Serves only what the caller may read.",
+			"description": "The feed: submitted content and comments, newest first, each with what it is about. A draft is nobody's news, and neither is what has lost its parent. With `context`, that context's own content (a group's feed is not its events': each is its own context). Without, everything in the contexts the caller belongs to, or whatever is public for someone not signed in.",
 			"parameters": {
 				"type": "params",
 				"properties": {
+					"context": {
+						"type": "string"
+					},
 					"limit": {
 						"type": "integer",
 						"minimum": 1,
-						"maximum": 200,
-						"default": 20,
-						"description": "Maximum documents to return (clamped to 1..200)."
+						"maximum": 100,
+						"default": 20
+					},
+					"offset": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 2000,
+						"default": 0
 					}
 				}
 			},
@@ -21,14 +29,18 @@
 				"encoding": "application/json",
 				"schema": {
 					"type": "object",
-					"required": ["documents"],
+					"required": ["items", "profiles"],
 					"properties": {
-						"documents": {
+						"items": {
 							"type": "array",
 							"items": {
 								"type": "ref",
-								"ref": "com.example.wiki.defs#documentView"
+								"ref": "com.example.wiki.defs#feedItemView"
 							}
+						},
+						"profiles": {
+							"type": "unknown",
+							"description": "A map from DID to profile, for every `by_did` in `items`."
 						}
 					}
 				}
